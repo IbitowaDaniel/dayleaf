@@ -9,7 +9,7 @@ const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-seri
 
 export const metadata: Metadata = {
   title: "Dayleaf",
-  description: "One page for every day.",
+  description: "Document every day of your life.",
 };
 
 export const viewport: Viewport = {

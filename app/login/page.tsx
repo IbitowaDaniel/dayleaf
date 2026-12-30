@@ -16,7 +16,7 @@ export default function Login() {
     <div className="flex flex-1 flex-col items-center justify-center text-center">
       <Image src={icon} alt="" className="size-20" />
       <h1 className="mt-4 font-serif text-4xl">Dayleaf</h1>
-      <p className="mt-2 text-muted">One page for every day.</p>
+      <p className="mt-2 text-muted">Document every day of your life.</p>
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={signIn}
@@ -24,9 +24,7 @@ export default function Login() {
       >
         Continue with Google
       </motion.button>
-      <p className="mt-6 text-sm text-muted">
-        NB: Your notes and goals are encrypted on your device. The admin can’t read them in the database.
-      </p>
+      
     </div>
   );
 }
