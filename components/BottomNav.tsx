@@ -15,6 +15,7 @@ const tabs = [
 
 export default function BottomNav() {
   const path = usePathname();
+  if (path === "/login") return null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] flex justify-center">
