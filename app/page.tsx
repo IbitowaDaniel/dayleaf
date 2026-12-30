@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import StreakSheet from "@/components/StreakSheet";
-import icon from "./icon.svg";
+import Link from "next/link";
+import { AnimatePresence } from "motion/react";
 
 // Placeholder numbers until entries are saved
 const streak = { current: 1, best: 3 };
@@ -26,7 +26,11 @@ export default function Today() {
           {streak.current}
         </button>
         <h1 className="text-center font-serif text-3xl">Today</h1>
-        <Image src={icon} alt="Dayleaf" className="size-9 justify-self-end" />
+        <Link href="/profile" aria-label="Profile" className="grid size-11 place-items-center justify-self-end rounded-full bg-tile">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20c1-6 13-6 14 0" />
+          </svg>
+        </Link>
       </header>
 
       <section className="mt-6 flex flex-1 flex-col rounded-2xl bg-card p-5">
@@ -43,7 +47,9 @@ export default function Today() {
         <p className="text-right text-sm text-muted">{words} {words === 1 ? "word" : "words"}</p>
       </section>
 
-      {open && <StreakSheet {...streak} onClose={() => setOpen(false)} />}
+<AnimatePresence>
+  {open && <StreakSheet {...streak} onClose={() => setOpen(false)} />}
+</AnimatePresence>
     </>
   );
 }

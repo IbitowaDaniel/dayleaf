@@ -2,31 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
+
+const MotionLink = motion.create(Link);
+const smooth = { duration: 0.45, ease: [0.4, 0, 0.2, 1] } as const;
 
 const tabs = [
-  { href: "/", label: "Today", d: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" },
-  { href: "/days", label: "Days", d: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" },
-  { href: "/goals", label: "Goals", d: "M5 21V4h13l-3 4 3 4H5" },
-  { href: "/profile", label: "Profile", d: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-8 16-8 16 0" },
+  { href: "/", label: "Today", d: "M20 4C10 4 5 9 5 15c0 2 1 3 2 4 7 1 13-4 13-15ZM4 21c2-5 5-8 10-11" },
+  { href: "/days", label: "Days", d: "M8 3h9a3 3 0 0 1 3 3v10M4 9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 12h4M8 16h2" },
+  { href: "/goals", label: "Goals", d: "M12 21v-9M12 13C6 13 4 10 4 6c5 0 8 2 8 7ZM12 11c0-5 3-7 8-7 0 5-3 7-8 7ZM7 21h10" },
 ];
 
 export default function BottomNav() {
   const path = usePathname();
+
   return (
-    <nav className="fixed inset-x-0 bottom-0 mx-auto flex max-w-md bg-bg pb-[env(safe-area-inset-bottom)]">
-      {tabs.map((t) => (
-        <Link
-          key={t.href}
-          href={t.href}
-          aria-current={path === t.href ? "page" : undefined}
-          className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs aria-[current=page]:text-accent"
-        >
-          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d={t.d} />
-          </svg>
-          {t.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] flex justify-center">
+      <nav className="pointer-events-auto flex gap-1 rounded-full bg-tile p-1.5 shadow-lg shadow-black/40">
+        {tabs.map((tab) => {
+          const active = path === tab.href;
+          return (
+            <MotionLink
+              key={tab.href}
+              href={tab.href}
+              aria-label={tab.label}
+              aria-current={active ? "page" : undefined}
+              initial={false}
+              animate={{ width: active ? 112 : 56 }}
+              whileTap={{ scale: 0.96 }}
+              transition={smooth}
+              className={`flex h-12 items-center justify-center overflow-hidden rounded-full text-sm font-semibold transition-colors duration-500 ${
+                active ? "bg-accent text-bg" : "bg-accent/0 text-muted"
+              }`}
+            >
+              <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={tab.d} />
+              </svg>
+              <motion.span
+                initial={false}
+                animate={{ width: active ? "auto" : 0, opacity: active ? 1 : 0, marginLeft: active ? 8 : 0 }}
+                transition={smooth}
+                className="overflow-hidden whitespace-nowrap"
+              >
+                {tab.label}
+              </motion.span>
+            </MotionLink>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
