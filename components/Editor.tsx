@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadEntry, saveEntry, unsaved } from "@/lib/entries";
+import { AnimatePresence, motion } from "motion/react";
 
 export default function Editor({ day }: { day: string }) {
   const [text, setText] = useState("");
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
+  const isToday = () => day === new Date().toLocaleDateString("en-CA");
+  const locked = !isToday();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export default function Editor({ day }: { day: string }) {
   }, [day]);
 
   const write = (value: string) => {
+    if (!isToday()) return setStatus("This day is now locked.");
     setText(value);
     unsaved.set(day, value);
     setStatus("Saving…");
@@ -44,22 +48,36 @@ export default function Editor({ day }: { day: string }) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
-    <section className="mt-6 flex flex-1 flex-col rounded-2xl bg-card p-5">
-      <p className="font-semibold">
-        {new Date(`${day}T00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-      </p>
-      <textarea
-        value={text}
-        onChange={(e) => write(e.target.value)}
-        disabled={!ready}
-        aria-label="Journal entry"
-        placeholder="What happened?"
-        className="mt-4 min-h-64 w-full flex-1 resize-none bg-transparent font-serif text-lg leading-relaxed outline-none placeholder:text-muted"
-      />
-      <p className="flex justify-between text-sm text-muted">
-        <span>{status}</span>
-        <span>{words} {words === 1 ? "word" : "words"}</span>
-      </p>
-    </section>
+   <section className="ink relative mt-6 flex flex-1 flex-col bg-card p-4">
+  <p className="border-b-2 border-accent pb-2 text-xl">
+    {new Date(`${day}T00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+  </p>
+  <textarea
+    value={text}
+    onChange={(e) => write(e.target.value)}
+    disabled={!ready}
+    readOnly={locked}
+    aria-label="Journal entry"
+    placeholder={locked ? "Nothing written." : "Document today…"}
+    className="min-h-64 w-full flex-1 resize-none bg-[repeating-linear-gradient(transparent_0_31px,#cfdde6_31px_32px)] bg-local text-xl leading-8 outline-none"
+  />
+  <p className="flex justify-between pt-2 text-muted">
+    <span>{status}</span>
+    <span>{words} {words === 1 ? "word" : "words"}</span>
+  </p>
+  <AnimatePresence>
+    {(locked || status === "Saved") && (
+      <motion.span
+        initial={{ opacity: 0, scale: 1.4 }}
+        animate={{ opacity: 0.8, scale: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="pointer-events-none absolute right-4 bottom-12 -rotate-12 rounded-md border-4 border-double border-accent px-3 text-2xl text-accent uppercase"
+      >
+        {locked ? "Sealed" : "Inked"}
+      </motion.span>
+    )}
+  </AnimatePresence>
+</section>
   );
 }

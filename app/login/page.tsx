@@ -16,11 +16,11 @@ export default function Login() {
     <div className="flex flex-1 flex-col items-center justify-center text-center">
       <Image src={icon} alt="" className="size-20" />
       <h1 className="mt-4 font-serif text-4xl">Dayleaf</h1>
-      <p className="mt-2 text-muted">Document every day of your life.</p>
+      <p className=" text-xl mt-2 text-muted">Document every day of your life.</p>
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={signIn}
-        className="mt-10 h-12 w-full rounded-full bg-white font-semibold text-bg"
+        className="mt-10 h-12 w-full rounded-full ink bg-card text-xl"
       >
         Continue with Google
       </motion.button>

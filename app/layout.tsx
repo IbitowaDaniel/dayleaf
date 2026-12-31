@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Patrick_Hand } from "next/font/google";
 import BottomNav from "@/components/BottomNav";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import PinLock from "@/components/PinLock";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif" });
+
+const hand = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-hand" });
 
 export const metadata: Metadata = {
   title: "Dayleaf",
@@ -13,22 +14,24 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080e19",
+  themeColor: "#b7d3c0",
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${serif.variable}`}>
+    <html lang="en" className={hand.variable}>
       <body className="font-sans antialiased">
         <Providers>
+          <PinLock>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col">
           <main className="flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+6rem)]">
             {children}
           </main>
           <BottomNav />
         </div>
+        </PinLock>
         </Providers>
       </body>
     </html>
