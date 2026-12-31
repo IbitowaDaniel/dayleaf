@@ -17,6 +17,7 @@ const hand = localFont({
 export const metadata: Metadata = {
   title: "Dayleaf",
   description: "Document every day of your life.",
+  appleWebApp: { capable: true, title: "Dayleaf" },
 };
 
 export const viewport: Viewport = {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={hand.variable}>
       <body className="font-sans antialiased">
+        <link rel="apple-touch-icon" href="/pwa/180.png" />
         <Providers>
           <PinLock>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col">

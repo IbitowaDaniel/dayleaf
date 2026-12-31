@@ -6,6 +6,7 @@ import PinInput from "@/components/PinInput";
 import { clearPin, hasPin, setPin } from "@/lib/lock";
 import Confirm from "@/components/Confirm";
 import { createClient } from "@/lib/supabase/client";
+import InstallCard from "@/components/InstallCard";
 
 export default function Profile() {
   const [asking, setAsking] = useState(false);
@@ -41,6 +42,7 @@ const turnOn = async () => {
     <>
       <Link href="/" className="flex h-11 items-center self-start text-xl">‹ Back</Link>
       <h1 className="text-center text-4xl">Me</h1>
+      <InstallCard />
       <div className="ink mt-8 space-y-3 bg-card p-4">
   <h2 className="text-2xl">App lock: {locked ? "On" : "Off"}</h2>
   {locked ? (
