@@ -7,6 +7,7 @@ import { clearPin, hasPin, setPin } from "@/lib/lock";
 import Confirm from "@/components/Confirm";
 import { createClient } from "@/lib/supabase/client";
 import InstallCard from "@/components/InstallCard";
+import Credit from "@/components/Credit";
 
 export default function Profile() {
   const [asking, setAsking] = useState(false);
@@ -60,6 +61,7 @@ const turnOn = async () => {
 {error && <p role="alert" className="text-center">{error}</p>}
 <Confirm open={removing} title="Delete your account and everything you’ve saved? This can’t be undone." action="Delete" onConfirm={deleteAccount} onCancel={() => setRemoving(false)} />
       <Confirm open={asking} title="Do you really want to sign out?" action="Sign out" onConfirm={signOut} onCancel={() => setAsking(false)} />
+   <Credit />
     </>
   );
 }
