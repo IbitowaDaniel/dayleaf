@@ -69,21 +69,30 @@ export default function Days() {
   const offset = new Date(y, m - 1, 1).getDay();
   const length = new Date(y, m, 0).getDate();
 
+  const index = months.indexOf(month);
+const older = months[index + 1];
+const newer = index > 0 ? months[index - 1] : undefined;
+const arrow = "ink size-12 bg-card grid place-items-center disabled:opacity-30";
+
   return (
     <>
       <h1 className="text-center text-4xl">Days</h1>
 
-      <div className="mt-4 flex gap-3 overflow-x-auto p-1">
-        {months.map((value) => {
-          const date = new Date(`${value}-01T00:00`);
-          return (
-            <button key={value} onClick={() => setMonth(value)} className={`ink shrink-0 px-4 py-1 ${value === month ? "bg-mark" : "bg-card"}`}>
-              <span className="block text-xl">{date.toLocaleDateString("en", { month: "short" })}</span>
-              <span className="block text-sm">{date.getFullYear()}</span>
-            </button>
-          );
-        })}
-      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <button aria-label="Previous month" disabled={!older} onClick={() => older && setMonth(older)} className={arrow}>
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+</button>
+  <p aria-live="polite" className="text-2xl">
+    {new Date(y, m - 1).toLocaleDateString("en", { month: "long", year: "numeric" })}
+  </p>
+  <button aria-label="Next month" disabled={!newer} onClick={() => newer && setMonth(newer)} className={arrow}>
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  </button>
+</div>
 
       <div className="ink mt-4 grid grid-cols-7 gap-1 bg-card p-3">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-center text-muted">{d}</span>)}

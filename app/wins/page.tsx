@@ -85,13 +85,19 @@ export default function Wins() {
       {message && <p role="alert" className="mt-2 text-center">{message}</p>}
 
      <div className="mt-6 flex items-center justify-between gap-3">
-  <div className="ink flex bg-card p-1">
-    {[false, true].map((pinned) => (
-      <button key={String(pinned)} onClick={() => setOnlyPinned(pinned)} aria-pressed={onlyPinned === pinned} className={`h-10 rounded-md px-4 ${onlyPinned === pinned ? "bg-mark" : ""}`}>
-        {pinned ? "Pinned" : "All"}
-      </button>
-    ))}
-  </div>
+  <div className="ink relative flex bg-card p-1">
+  <motion.span
+    className="absolute inset-y-1 left-1 w-20 rounded-md bg-mark"
+    initial={false}
+    animate={{ x: onlyPinned ? "100%" : "0%" }}
+    transition={{ duration: 0.45, ease: "easeInOut" }}
+  />
+  {[false, true].map((pinned) => (
+    <button key={String(pinned)} onClick={() => setOnlyPinned(pinned)} aria-pressed={onlyPinned === pinned} className="relative h-10 w-20">
+      {pinned ? "Pinned" : "All"}
+    </button>
+  ))}
+</div>
   <button onClick={() => setPicking(true)} className="ink h-12 bg-card px-4">
     {year ? `${month ? monthName(month) + " " : ""}${year}` : "Any date"} ▾
   </button>
@@ -129,8 +135,20 @@ export default function Wins() {
   )}
 </AnimatePresence>
 
-      <div className="mt-6 space-y-6">
-        {!shown.length && <p className="text-center">No wins here yet.</p>}
+      <motion.div key={String(onlyPinned)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="mt-6 space-y-6">
+        {!shown.length && (
+  <div className="rounded-2xl border-2 border-dashed border-ink/40 bg-card/60 px-6 py-10 text-center">
+    <p className="mx-auto grid size-16 -rotate-6 place-items-center rounded-full bg-[#f8e9dc] text-4xl text-accent">
+      {onlyPinned ? "☆" : "✎"}
+    </p>
+    <p className="mt-4 text-2xl">
+      {year ? "Nothing for this date" : onlyPinned ? "No favourites yet" : "Your first win goes here"}
+    </p>
+    <p className="mt-1 text-muted">
+      {year ? "Try another month or year." : onlyPinned ? "Tap the star on a win to keep it close. You can pin five." : "Got out of bed? Sent that message? It counts."}
+    </p>
+  </div>
+)}
         {shown.map((w) => (
           <article key={w.id} className="ink bg-card p-4 odd:rotate-1 even:-rotate-1">
             <p className="text-xl break-words">{w.content}</p>
@@ -142,7 +160,7 @@ export default function Wins() {
             </p>
           </article>
         ))}
-      </div>
+      </motion.div>
 
       <Confirm open={!!deleting} title="Delete this win?" action="Delete" onCancel={() => setDeleting("")} onConfirm={remove} />
     </>

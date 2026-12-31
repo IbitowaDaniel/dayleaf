@@ -4,9 +4,15 @@ import BottomNav from "@/components/BottomNav";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import PinLock from "@/components/PinLock";
+import localFont from "next/font/local";
 
 
-const hand = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-hand" });
+const hand = localFont({
+  src: "../node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2",
+  variable: "--font-hand",
+  display: "swap",
+  fallback: ["Comic Sans MS", "cursive"],
+});
 
 export const metadata: Metadata = {
   title: "Dayleaf",
