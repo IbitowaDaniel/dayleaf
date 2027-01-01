@@ -13,17 +13,24 @@ const calendar = '[data-tour="calendar"]';
 
 const steps: Step[] = [
   { path: "/", title: "Welcome to Dayleaf", text: "Your safe place for keeping every memory, all year round and tracking your wins." },
-  { path: "/", title: "Write your first note", text: "Type something. Whatever you type saves automatically. Once you’re done, click Next.", target: '[data-tour="page"]', required: true,
-    done: () => on("/") && (visible('[data-tour="page"] textarea') as HTMLTextAreaElement).value.trim().length > 2 },
+  {
+    path: "/", title: "Write your first note", text: "Type something. Whatever you type saves automatically. Once you’re done, click Next.", target: '[data-tour="page"]', required: true,
+    done: () => on("/") && (visible('[data-tour="page"] textarea') as HTMLTextAreaElement).value.trim().length > 2
+  },
   { path: "/days", title: "Look back", text: "Yellow days are saved. Grey days are empty.", target: calendar, frame: calendar },
-  { path: "/days", title: "Open a day", text: "Tap today’s yellow box.", target: '[data-tour="today"]', frame: calendar, quiet: true,
-    done: () => on("/days") && location.hash.length > 1 },
-  { path: "/wins", title: "Add a win", text: "Tap “Share today’s win”, type a win, then tap Add. Click Next when you’re done.", target: '[data-tour="win"]',
-    done: () => on("/wins") && !!visible("article") },
-  { path: "/wins", title: "Pin a favourite", text: "Tap the star to pin your favourite wins. You can pin five.", target: 'article button[aria-label$="in"]',
-    done: () => !!visible('article button[aria-label="Unpin"]') },
+  {
+    path: "/days", title: "Open a day", text: "Tap today’s yellow box.", target: '[data-tour="today"]', frame: calendar, quiet: true,
+    done: () => on("/days") && location.hash.length > 1
+  },
+  {
+    path: "/wins", title: "Add a win", text: "Tap “Share today’s win”, type a win, then tap Add. Click Next when you’re done.", target: '[data-tour="win"]',
+    done: () => on("/wins") && !!visible("article")
+  },
+  {
+    path: "/wins", title: "Pin a favourite", text: "Tap the star to pin your favourite wins. You can pin five.", target: 'article button[aria-label$="in"]',
+    done: () => !!visible('article button[aria-label="Unpin"]')
+  },
   { path: "/", title: "Your settings", text: "Tap Profile.", target: '[data-tour="me"]', done: () => on("/profile"), auto: true },
-  { path: "/profile", title: "Keep Dayleaf close", text: "Install it to open it like any other app.", install: true },
 ];
 
 export default function Guide() {
@@ -65,7 +72,8 @@ export default function Guide() {
       try { passed = !!step.done?.(); } catch { }
       if (passed && step.auto) {
         clearInterval(timer);
-        setIndex((i) => i + 1);
+        createClient().auth.updateUser({ data: { guided: true } });
+        setIndex(-1);
         return;
       }
       if (passed) setDone(true);
@@ -92,7 +100,7 @@ export default function Guide() {
   const slim = !!step.frame;
   const top = !slim && (typing || (!!box && box.top > window.innerHeight * 0.5));
 
-   return (
+  return (
     <div className="pointer-events-none fixed inset-0 z-[25]">
       {box ? (
         <>
@@ -122,7 +130,7 @@ export default function Guide() {
               <button onClick={next} className="h-11 px-2 text-muted underline">Skip</button>
             )}
             <button onClick={next} disabled={!done} className="ink h-11 bg-mark px-5 disabled:bg-tile disabled:text-muted">
-              {last ? "Skip" : "Next"}
+              Next
             </button>
           </div>
         </div>
