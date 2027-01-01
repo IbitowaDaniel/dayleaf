@@ -6,7 +6,7 @@ import Editor from "@/components/Editor";
 
 
 export default function Today() {
-  const [day, setDay] = useState("");
+  const [day, setDay] = useState(() => new Date().toLocaleDateString("en-CA"));
 
   useEffect(() => {
     const update = () => setDay(new Date().toLocaleDateString("en-CA"));

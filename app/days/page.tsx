@@ -4,55 +4,58 @@ import { useEffect, useState } from "react";
 import Editor from "@/components/Editor";
 import { loadMonth } from "@/lib/entries";
 import { createClient } from "@/lib/supabase/client";
+import { cache } from "@/lib/cache";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function Days() {
-  const [today, setToday] = useState("");
-  const [months, setMonths] = useState<string[]>([]);
-  const [month, setMonth] = useState("");
-  const [written, setWritten] = useState(new Set<string>());
-  const [selected, setSelected] = useState("");
-  const [missed, setMissed] = useState("");
+ const [today] = useState(() => new Date().toLocaleDateString("en-CA"));
+const [months, setMonths] = useState<string[]>(() => cache.get("months") ?? []);
+const [month, setMonth] = useState(() => today.slice(0, 7));
+const [written, setWritten] = useState<Set<string>>(() => cache.get(`month:${today.slice(0, 7)}`) ?? new Set());
+const [selected, setSelected] = useState(() => location.hash.slice(1));
+const [missed, setMissed] = useState("");
 
-  useEffect(() => {
-    const now = new Date().toLocaleDateString("en-CA");
-    setToday(now);
-    setMonth(now.slice(0, 7));
+useEffect(() => {
+  createClient().auth.getSession().then(({ data }) => {
+    const joined = new Date(data.session?.user.created_at ?? Date.now());
+    const list: string[] = [];
+    const d = new Date(joined.getFullYear(), joined.getMonth(), 1);
+    while (d <= new Date()) {
+      list.push(d.toLocaleDateString("en-CA").slice(0, 7));
+      d.setMonth(d.getMonth() + 1);
+    }
+    list.reverse();
+    cache.set("months", list);
+    setMonths(list);
+  });
 
-    createClient().auth.getSession().then(({ data }) => {
-      const joined = new Date(data.session?.user.created_at ?? Date.now());
-      const list: string[] = [];
-      const d = new Date(joined.getFullYear(), joined.getMonth(), 1);
-      while (d <= new Date()) {
-        list.push(d.toLocaleDateString("en-CA").slice(0, 7));
-        d.setMonth(d.getMonth() + 1);
-      }
-      setMonths(list.reverse());
-    });
+  const sync = () => setSelected(location.hash.slice(1));
+  window.addEventListener("hashchange", sync);
+  return () => window.removeEventListener("hashchange", sync);
+}, []);
 
-    const sync = () => setSelected(location.hash.slice(1));
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+useEffect(() => {
+  if (selected) return;
+  const [y, m] = month.split("-").map(Number);
+  let active = true;
+  setMissed("");
+  setWritten(cache.get(`month:${month}`) ?? new Set());
+  loadMonth(month, new Date(y, m, 0).getDate())
+    .then((data) => {
+      const days = new Set(data.map((e) => e.entry_date));
+      cache.set(`month:${month}`, days);
+      if (active) setWritten(days);
+    })
+    .catch(() => {});
+  return () => { active = false; };
+}, [month, selected]);
 
-  useEffect(() => {
-    if (!month || selected) return;
-    const [y, m] = month.split("-").map(Number);
-    let active = true;
-    setMissed("");
-    loadMonth(month, new Date(y, m, 0).getDate())
-      .then((data) => active && setWritten(new Set(data.map((e) => e.entry_date))))
-      .catch(() => { });
-    return () => { active = false; };
-  }, [month, selected]);
-
-  useEffect(() => {
-    if (!missed) return;
-    const timer = setTimeout(() => setMissed(""), 2500);
-    return () => clearTimeout(timer);
-  }, [missed]);
+useEffect(() => {
+  if (!missed) return;
+  const timer = setTimeout(() => setMissed(""), 2500);
+  return () => clearTimeout(timer);
+}, [missed]);
 
   if (selected) {
     return (

@@ -12,16 +12,24 @@ const on = (path: string) => location.pathname === path;
 const calendar = '[data-tour="calendar"]';
 
 const steps: Step[] = [
-  { path: "/", title: "Welcome to Dayleaf", text: "Years from now, you’ll want to remember days like today. Let’s keep them." },
-  { path: "/", title: "Write your first note", text: "Type something about today.", target: '[data-tour="page"]',
-    done: () => on("/") && (visible('[data-tour="page"] textarea') as HTMLTextAreaElement).value.trim().length > 2 },
+  { path: "/", title: "Welcome to Dayleaf", text: "Your safe place for keeping every memory, all year round and tracking your wins." },
+  {
+    path: "/", title: "Write your first note", text: "Type something. Whatever you type automatically saves and once you are done, click Next.", target: '[data-tour="page"]',
+    done: () => on("/") && (visible('[data-tour="page"] textarea') as HTMLTextAreaElement).value.trim().length > 2
+  },
   { path: "/days", title: "Look back", text: "Yellow days are saved. Grey days are empty.", target: calendar, frame: calendar },
-  { path: "/days", title: "Open a day", text: "Tap today’s yellow box.", target: '[data-tour="today"]', frame: calendar,
-    done: () => on("/days") && location.hash.length > 1 },
-  { path: "/wins", title: "Add a win", text: "Big or small, type one and tap Add.", target: '[data-tour="win"]',
-    done: () => on("/wins") && !!visible("article") },
-  { path: "/wins", title: "Pin a favourite", text: "Tap the star. You can pin five.", target: 'article button[aria-label$="in"]',
-    done: () => !!visible('article button[aria-label="Unpin"]') },
+  {
+    path: "/days", title: "Open a day", text: "Tap today’s yellow box.", target: '[data-tour="today"]', frame: calendar,
+    done: () => on("/days") && location.hash.length > 1
+  },
+  {
+    path: "/wins", title: "Add a win", text: "Big or small, type one and tap Add.", target: '[data-tour="win"]',
+    done: () => on("/wins") && !!visible("article")
+  },
+  {
+    path: "/wins", title: "Pin a favourite", text: "Tap the star. You can pin five.", target: 'article button[aria-label$="in"]',
+    done: () => !!visible('article button[aria-label="Unpin"]')
+  },
   { path: "/", title: "Your settings", text: "Tap Profile.", target: '[data-tour="me"]', done: () => on("/profile"), auto: true },
   { path: "/profile", title: "Keep Dayleaf close", text: "Install it to open it like any other app.", install: true },
 ];
@@ -53,7 +61,6 @@ export default function Guide() {
     if (step.frame) document.body.style.paddingBottom = "60vh";
 
     let scrolled = false;
-    const started = Date.now();
     const timer = setInterval(() => {
       const frame = step.frame && visible(step.frame);
       if (frame && !scrolled) {
@@ -63,14 +70,13 @@ export default function Guide() {
       setBox((step.target && visible(step.target)?.getBoundingClientRect()) || null);
       setTyping(!!document.activeElement?.matches("input, textarea"));
       let passed = false;
-      try { passed = !!step.done?.(); } catch {}
+      try { passed = !!step.done?.(); } catch { }
       if (passed && step.auto) {
         clearInterval(timer);
         setIndex((i) => i + 1);
         return;
       }
-      // Never trap anyone if something fails
-      if (passed || Date.now() - started > 15_000) setDone(true);
+      if (passed) setDone(true);
     }, 250);
 
     return () => {
@@ -118,6 +124,9 @@ export default function Guide() {
         )}
         <div className={`flex items-center ${slim ? "flex-col gap-1" : "mt-2 justify-between"}`}>
           <span className="text-muted">{index + 1} / {steps.length}</span>
+          {step.done && !done && (
+            <button onClick={next} className="h-11 px-2 text-muted underline">Skip</button>
+          )}
           <button onClick={next} disabled={!done} className="ink h-11 bg-mark px-5 disabled:bg-tile disabled:text-muted">
             {last ? "Skip" : "Next"}
           </button>

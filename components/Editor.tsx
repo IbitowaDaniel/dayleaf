@@ -3,47 +3,52 @@
 import { useEffect, useRef, useState } from "react";
 import { loadEntry, saveEntry, unsaved } from "@/lib/entries";
 import { AnimatePresence, motion } from "motion/react";
+import { cache } from "@/lib/cache";
 
 export default function Editor({ day }: { day: string }) {
-  const [text, setText] = useState("");
-  const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState("");
-  const isToday = () => day === new Date().toLocaleDateString("en-CA");
-  const locked = !isToday();
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+ const id = `entry:${day}`;
+const [text, setText] = useState<string>(() => unsaved.get(day) ?? cache.get(id) ?? "");
+const [ready, setReady] = useState(() => cache.has(id));
+const [status, setStatus] = useState("");
+const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+const typed = useRef(false);
+const isToday = () => day === new Date().toLocaleDateString("en-CA");
+const locked = !isToday();
 
-  useEffect(() => {
-    let active = true;
-    setReady(false);
-    loadEntry(day)
-      .then((saved) => {
-        if (!active) return;
-        setText(saved);
-        setReady(true);
-      })
-      .catch(() => active && setStatus("Couldn’t load. Refresh to try again."));
+useEffect(() => {
+  let active = true;
+  loadEntry(day)
+    .then((saved) => {
+      if (!active || typed.current) return;
+      cache.set(id, saved);
+      setText(saved);
+      setReady(true);
+    })
+    .catch(() => active && setStatus("Couldn’t load. Refresh to try again."));
 
-    const flush = () => { clearTimeout(timer.current); saveEntry(day); };
-    window.addEventListener("online", flush);
-    document.addEventListener("visibilitychange", flush);
-    return () => {
-      active = false;
-      window.removeEventListener("online", flush);
-      document.removeEventListener("visibilitychange", flush);
-      flush();
-    };
-  }, [day]);
-
-  const write = (value: string) => {
-    if (!isToday()) return setStatus("This day is now locked.");
-    setText(value);
-    unsaved.set(day, value);
-    setStatus("Saving…");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      setStatus((await saveEntry(day)) ? "Saved" : "Not saved. Keep this page open.");
-    }, 1000);
+  const flush = () => { clearTimeout(timer.current); saveEntry(day); };
+  window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", flush);
+  return () => {
+    active = false;
+    window.removeEventListener("online", flush);
+    document.removeEventListener("visibilitychange", flush);
+    flush();
   };
+}, [day, id]);
+
+const write = (value: string) => {
+  if (!isToday()) return setStatus("This day is now locked.");
+  typed.current = true;
+  setText(value);
+  cache.set(id, value);
+  unsaved.set(day, value);
+  setStatus("Saving…");
+  clearTimeout(timer.current);
+  timer.current = setTimeout(async () => {
+    setStatus((await saveEntry(day)) ? "Saved" : "Not saved. Keep this page open.");
+  }, 1000);
+};
 
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
@@ -58,7 +63,7 @@ export default function Editor({ day }: { day: string }) {
     disabled={!ready}
     readOnly={locked}
     aria-label="Journal entry"
-    placeholder={locked ? "Nothing written." : "Document today…"}
+    placeholder={!ready ? "" : locked ? "Nothing written." : "Document today…"}
     className="min-h-64 w-full flex-1 resize-none bg-[repeating-linear-gradient(transparent_0_31px,var(--color-rule)_31px_32px)] bg-local text-xl leading-8 outline-none"
   />
   <p className="flex justify-between pt-2 text-muted">
