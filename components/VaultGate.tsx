@@ -114,7 +114,6 @@ export default function VaultGate({ children }: { children: React.ReactNode }) {
       {!creating && (
         <button type="button" onClick={() => setResetting(true)} className="h-11 underline">Forgot passphrase?</button>
       )}
-      <LockNote />
       <Confirm open={resetting} title="Your writing can’t be recovered. Delete your account and start over?" action="Delete" onConfirm={startOver} onCancel={() => setResetting(false)} />
     </form>
   );

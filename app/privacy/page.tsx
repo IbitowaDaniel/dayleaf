@@ -38,7 +38,7 @@ export default function Privacy() {
         <p>Google for sign-in, Supabase for the database and Vercel for hosting. They handle data needed to run the app, such as your account details and connection information.</p>
       </Part>
       <Part title="Limits of protection">
-        <p>A short or common passphrase is easier to guess, so choose a long, unusual one. Encryption also relies on the app’s code being safe, which we work to protect.</p>
+        <p>A short or common passphrase is easier to guess, so choose a long, unusual one.</p>
       </Part>
       <Part title="Deleting your data">
         <p>Use “Delete account” under Profile to remove your account, entries and wins. Copies in service backups or logs may remain for a limited time.</p>
