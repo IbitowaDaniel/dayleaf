@@ -8,7 +8,7 @@ export default function Confirm({ open, title, action, onConfirm, onCancel }: Pr
   return (
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-20 grid place-items-center bg-ink/50 p-6">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-20 grid place-items-center bg-black/50 p-6">
           <div role="alertdialog" aria-label={title} className="ink w-full max-w-xs bg-card p-5 text-center">
             <p className="text-2xl">{title}</p>
             <div className="mt-5 flex gap-3">

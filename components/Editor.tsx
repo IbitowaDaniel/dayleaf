@@ -48,7 +48,7 @@ export default function Editor({ day }: { day: string }) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
-   <section className="ink relative mt-6 flex flex-1 flex-col bg-card p-4">
+   <section data-tour="page" className="ink relative mt-6 flex flex-1 flex-col bg-card p-4">
   <p className="border-b-2 border-accent pb-2 text-xl">
     {new Date(`${day}T00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
   </p>
@@ -59,7 +59,7 @@ export default function Editor({ day }: { day: string }) {
     readOnly={locked}
     aria-label="Journal entry"
     placeholder={locked ? "Nothing written." : "Document today…"}
-    className="min-h-64 w-full flex-1 resize-none bg-[repeating-linear-gradient(transparent_0_31px,#cfdde6_31px_32px)] bg-local text-xl leading-8 outline-none"
+    className="min-h-64 w-full flex-1 resize-none bg-[repeating-linear-gradient(transparent_0_31px,var(--color-rule)_31px_32px)] bg-local text-xl leading-8 outline-none"
   />
   <p className="flex justify-between pt-2 text-muted">
     <span>{status}</span>

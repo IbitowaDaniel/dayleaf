@@ -13,11 +13,16 @@ if (typeof window !== "undefined") {
 }
 
 export default function InstallCard() {
-  const [show, setShow] = useState(false);
+  const [device, setDevice] = useState<"" | "ios" | "other">("");
   const [help, setHelp] = useState(false);
-  useEffect(() => setShow(!matchMedia("(display-mode: standalone)").matches), []);
 
-  if (!show) return null;
+  useEffect(() => {
+    if (matchMedia("(display-mode: standalone)").matches) return;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Mac") && navigator.maxTouchPoints > 1);
+    setDevice(ios ? "ios" : "other");
+  }, []);
+
+  if (!device) return null;
 
   const install = async () => {
     if (!saved) return setHelp(true);
@@ -26,10 +31,14 @@ export default function InstallCard() {
   };
 
   return (
-    <div className="ink mt-8 bg-card p-4">
-      <button onClick={install} className="ink h-11 w-full bg-mark text-xl">Add to home screen</button>
+    <div className="ink mt-4 bg-card p-4">
+      <button onClick={install} className="ink h-11 w-full bg-mark text-xl">Install App</button>
       {help && (
-        <p className="mt-3">iPhone: tap Share, then “Add to Home Screen”. Android: open the browser menu, then “Add to Home screen” or “Install app”.</p>
+        <p className="mt-3">
+          {device === "ios"
+            ? "Tap the Share button (a square with an arrow), then “Add to Home Screen”."
+            : "Open your browser menu, then tap “Install app” or “Add to Home screen”."}
+        </p>
       )}
     </div>
   );

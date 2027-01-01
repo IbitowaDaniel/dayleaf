@@ -19,7 +19,7 @@ export default function Today() {
     <>
       <header className="flex items-center justify-between">
         <h1 className="text-4xl">Today</h1>
-        <Link href="/profile" className="ink rotate-3 bg-mark px-3 py-2">Me</Link>
+        <Link data-tour="me" href="/profile" className="ink rotate-3 bg-mark px-3 py-2">Profile</Link>
       </header>
       {day ? <Editor key={day} day={day} /> : <p className="mt-10 text-center">Opening your page…</p>}
     </>

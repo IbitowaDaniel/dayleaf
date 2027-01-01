@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Confirm from "@/components/Confirm";
 import { createClient } from "@/lib/supabase/client";
 import { AnimatePresence, motion } from "motion/react";
+import { seal, unseal } from "@/lib/crypto";
 
 type Win = { id: string; win_date: string; content: string; pinned: boolean };
 
@@ -22,10 +23,10 @@ export default function Wins() {
   const [picking, setPicking] = useState(false);
 
   const load = async () => {
-    const { data, error } = await createClient().from("wins").select("id, win_date, content, pinned").order("win_date", { ascending: false });
-    if (error) setMessage("Couldn’t load your wins.");
-    else setWins(data);
-  };
+  const { data, error } = await createClient().from("wins").select("id, win_date, content, pinned").order("win_date", { ascending: false });
+  if (error) return setMessage("Couldn’t load your wins.");
+  setWins(await Promise.all(data.map(async (w) => ({ ...w, content: await unseal(w.content) }))));
+};
   useEffect(() => { load(); }, []);
 
   const finish = (error: unknown) => {
@@ -35,15 +36,16 @@ export default function Wins() {
   };
 
   const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const content = text.trim();
-    if (!content) return;
-    const table = createClient().from("wins");
-    const { error } = editing
-      ? await table.update({ content }).eq("id", editing)
-      : await table.insert({ content, win_date: new Date().toLocaleDateString("en-CA") });
-    if (finish(error)) { setText(""); setEditing(""); }
-  };
+  e.preventDefault();
+  const content = text.trim();
+  if (!content) return;
+  const sealed = await seal(content);
+  const table = createClient().from("wins");
+  const { error } = editing
+    ? await table.update({ content: sealed }).eq("id", editing)
+    : await table.insert({ content: sealed, win_date: new Date().toLocaleDateString("en-CA") });
+  if (finish(error)) { setText(""); setEditing(""); }
+};
 
   const togglePin = async (win: Win) => {
     if (!win.pinned && wins.filter((w) => w.pinned).length >= 5) {
@@ -70,7 +72,7 @@ export default function Wins() {
     <>
       <h1 className="text-center text-4xl">Wins</h1>
 
-      <div className="ink mt-4 flex -rotate-1 items-center gap-3 bg-[#f8e9dc] p-4">
+      <div className="ink mt-4 flex -rotate-1 items-center gap-3 bg-blush p-4">
         <svg viewBox="0 0 64 64" className="size-16 shrink-0" fill="#d9693a" stroke="#2d2a26" strokeWidth="3" strokeLinejoin="round" aria-hidden="true">
           <path d="M18 14H8c0 12 5 17 13 17M46 14h10c0 12-5 17-13 17" fill="none" />
           <path d="M18 8h28v18a14 14 0 0 1-28 0ZM28 39h8v10h-8ZM19 49h26v8H19Z" />
@@ -78,7 +80,7 @@ export default function Wins() {
         <p className="text-2xl leading-7">Remember, no win is too small. A win is a win.</p>
       </div>
 
-      <form onSubmit={save} className="ink mt-6 flex gap-2 bg-card p-2">
+      <form data-tour="win" onSubmit={save} className="ink mt-6 flex gap-2 bg-card p-2">
         <input value={text} onChange={(e) => setText(e.target.value)} required placeholder="Share today’s win" aria-label="Your win" className="min-w-0 flex-1 bg-transparent px-2 text-xl outline-none" />
         <button className="ink bg-mark px-4 py-1">{editing ? "Save" : "Add"}</button>
       </form>
@@ -138,7 +140,7 @@ export default function Wins() {
       <motion.div key={String(onlyPinned)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="mt-6 space-y-6">
         {!shown.length && (
   <div className="rounded-2xl border-2 border-dashed border-ink/40 bg-card/60 px-6 py-10 text-center">
-    <p className="mx-auto grid size-16 -rotate-6 place-items-center rounded-full bg-[#f8e9dc] text-4xl text-accent">
+    <p className="mx-auto grid size-16 -rotate-6 place-items-center rounded-full bg-blush text-4xl text-accent">
       {onlyPinned ? "☆" : "✎"}
     </p>
     <p className="mt-4 text-2xl">

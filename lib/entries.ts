@@ -1,4 +1,5 @@
 import { createClient } from "./supabase/client";
+import { seal, unseal } from "./crypto";
 
 export const unsaved = new Map<string, string>();
 let queue: Promise<unknown> = Promise.resolve();
@@ -11,7 +12,7 @@ export async function loadEntry(date: string) {
   const { data, error } = await createClient()
     .from("entries").select("content").eq("entry_date", date).maybeSingle();
   if (error) throw error;
-  return data?.content ?? "";
+  return data ? unseal(data.content) : "";
 }
 
 async function write(date: string) {
@@ -19,7 +20,7 @@ async function write(date: string) {
   if (content === undefined) return true;
 
   const { error } = await createClient().from("entries").upsert(
-    { entry_date: date, content, updated_at: new Date().toISOString() },
+    { entry_date: date, content: await seal(content), updated_at: new Date().toISOString() },
     { onConflict: "user_id,entry_date" }
   );
   if (error) return false;
