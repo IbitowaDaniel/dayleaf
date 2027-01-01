@@ -14,7 +14,7 @@ const tabs = [
 
 export default function BottomNav() {
   const path = usePathname();
-  if (path === "/login" || path === "/profile") return null;
+  if (path === "/login" || path === "/profile" || path === "/privacy") return null;
 
   return (
     <nav className="ink fixed inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] mx-auto flex max-w-sm bg-card p-1">

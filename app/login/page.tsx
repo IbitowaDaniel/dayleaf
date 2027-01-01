@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { createClient } from "@/lib/supabase/client";
 import icon from "../icon.svg";
 import Credit from "@/components/Credit";
+import LockNote from "@/components/LockNote";
 
 export default function Login() {
   const signIn = () =>
@@ -25,7 +26,7 @@ export default function Login() {
       >
         Continue with Google
       </motion.button>
-      
+      <LockNote />
       <Credit />
     </div>
   );

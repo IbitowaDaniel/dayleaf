@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const onLogin = request.nextUrl.pathname === "/login";
 
-  if (!data?.claims && !onLogin) {
+  if (!data?.claims && !onLogin && request.nextUrl.pathname !== "/privacy") {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   if (data?.claims && onLogin) {
